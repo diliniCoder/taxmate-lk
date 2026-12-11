@@ -1,8 +1,41 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. One brand colour (a deep teal-green) for primary actions and selected
+ * states only; slate for text and surfaces; sky for information, amber for warnings,
+ * red for errors. Keeping colour for meaning is what makes a money tool feel calm.
+ */
 @theme {
   /* System fonts only (no third-party font requests): Sinhala uses Nirmala UI / Iskoola Pota on Windows, Noto Sans Sinhala elsewhere. */
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", "Nirmala UI", "Iskoola Pota", "Noto Sans Sinhala", sans-serif;
+
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+  --color-brand-950: #042f2e;
+
+  /* Type scale: 14 / 16 / 20 / 28 / 36 (sm, base, xl, title, display) */
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.25rem;
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+  /* Sinhala script needs a little more room between lines to stay readable. */
+  :lang(si) {
+    line-height: 1.7;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-700;
+  }
 }
 
 @media print {

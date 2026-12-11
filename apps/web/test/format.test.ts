@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatTyping, lkr, parseAmount } from "../src/lib/format";
+import { formatDate, formatTyping, lkr, parseAmount } from "../src/lib/format";
 import { emptyAnswers, toTaxInput } from "../src/lib/answers";
 import { en } from "../src/i18n/en";
 import { si } from "../src/i18n/si";
@@ -44,5 +44,12 @@ describe("translations", () => {
       const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(",");
       expect(ph(si[key])).toBe(ph(en[key]));
     }
+  });
+});
+
+describe("dates", () => {
+  it("writes Sinhala month names itself instead of relying on the browser", () => {
+    expect(formatDate("2026-11-30", "si")).toBe("2026 නොවැම්බර් 30");
+    expect(formatDate("2026-11-30", "en")).toBe("30 November 2026");
   });
 });

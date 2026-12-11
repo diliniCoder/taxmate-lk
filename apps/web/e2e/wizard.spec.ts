@@ -1,7 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+/** Opens the app and presses Start on the welcome screen. */
+async function start(page: Page) {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Do I need to file a tax return");
+  await page.getByRole("button", { name: "Start" }).click();
+}
+
+/** Answers a Yes/No question by clicking the visible option text. */
+async function answer(page: Page, question: string, option: "Yes" | "No") {
+  await page.getByRole("group", { name: question }).getByText(option, { exact: true }).click();
+}
 
 test("salaried person with interest must file and pays the balance", async ({ page }) => {
-  await page.goto("/");
+  await start(page);
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("Interest from bank").check();
   await page.getByRole("button", { name: "Next" }).click();
@@ -18,8 +30,8 @@ test("salaried person with interest must file and pays the balance", async ({ pa
 });
 
 test("a senior citizen with only interest is told to claim a refund, in Sinhala", async ({ page }) => {
-  await page.goto("/");
-  await page.getByLabel("I am 60 years or older").check();
+  await start(page);
+  await answer(page, "Are you 60 years or older?", "Yes");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("Salary from my main job").uncheck();
   await page.getByLabel("Interest from bank").check();
@@ -31,9 +43,41 @@ test("a senior citizen with only interest is told to claim a refund, in Sinhala"
   await expect(page.getByTestId("balance")).toHaveText("Rs 90,000");
 });
 
+test("the step count stays the same when steps are skipped", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Salary from my main job").uncheck();
+  await page.getByLabel("Interest from bank").check();
+  await page.getByRole("button", { name: "Next" }).click();
+  // Salary was skipped, so this is step 4 of 5, not step 3 of 4.
+  await expect(page.getByLabel("Total interest for the year (before tax)")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Progress" })).toContainText("Skipped");
+});
+
+test("an invalid amount blocks Next and says why", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Total salary for the year (before tax)").fill("1.2.3");
+  await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
+  await expect(page.getByText("Fix the amount marked in red to continue.")).toBeVisible();
+});
+
+test("start over asks first", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Total salary for the year (before tax)").fill("3000000");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.getByText("Clear all your answers?")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByTestId("balance")).toBeVisible();
+});
+
 test("nothing is sent over the network while calculating", async ({ page }) => {
   const requests: string[] = [];
-  await page.goto("/");
+  await start(page);
   page.on("request", (r) => requests.push(r.url()));
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click();

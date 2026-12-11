@@ -22,5 +22,14 @@ export function formatTyping(text: string): string {
   return grouped + decimals;
 }
 
-export const formatDate = (iso: string, lang: string) =>
-  new Date(iso + "T00:00:00Z").toLocaleDateString(lang === "si" ? "si-LK" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const SI_MONTHS = ["ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"];
+
+/**
+ * "30 November 2026", or "2026 නොවැම්බර් 30" in Sinhala. Sinhala month names are written out here
+ * because many browsers have no Sinhala date data and would quietly fall back to English.
+ */
+export function formatDate(iso: string, lang: string): string {
+  const d = new Date(iso + "T00:00:00Z");
+  if (lang === "si") return `${d.getUTCFullYear()} ${SI_MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
