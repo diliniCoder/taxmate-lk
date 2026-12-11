@@ -9,7 +9,8 @@ export const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 export function parseAmount(text: string): number {
   const cleaned = text.replace(/[,\s]/g, "").replace(/^rs\.?/i, "");
   if (cleaned === "") return 0;
-  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return Number.NaN;
+  // A trailing "." is fine: it is what you have typed just before the cents.
+  if (!/^\d+(\.\d{0,2})?$/.test(cleaned)) return Number.NaN;
   return Number(cleaned);
 }
 
