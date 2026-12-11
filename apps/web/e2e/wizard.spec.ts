@@ -54,14 +54,43 @@ test("the step count stays the same when steps are skipped", async ({ page }) =>
   await expect(page.getByRole("navigation", { name: "Progress" })).toContainText("Skipped");
 });
 
-test("an invalid amount blocks Next and says why", async ({ page }) => {
+// Bad amounts from the laptop QA run. Each must stay as typed, turn the field red and block Next,
+// in English and in Sinhala. None may quietly become a different number.
+for (const typed of ["-50000", "1e6", "1.2.3", "100.555", "12abc34", "abc", "."]) {
+  test(`the invalid amount "${typed}" blocks Next and says why`, async ({ page }) => {
+    await start(page);
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "Next" }).click();
+    const field = page.getByLabel("Total salary for the year (before tax)");
+    await field.fill(typed);
+    await expect(field).toHaveValue(typed);
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
+    await expect(page.getByText("Fix the amount marked in red to continue.")).toBeVisible();
+  });
+}
+
+test("an invalid amount is also caught in Sinhala", async ({ page }) => {
   await start(page);
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click();
-  // The field tidies most typing as you go (1.2.3 becomes 1.23), but a lone "." is still not an amount.
-  await page.getByLabel("Total salary for the year (before tax)").fill(".");
-  await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
-  await expect(page.getByText("Fix the amount marked in red to continue.")).toBeVisible();
+  await page.getByRole("button", { name: "සිංහල" }).click();
+  const field = page.locator("input[aria-invalid]").first();
+  await field.fill("-50000");
+  await expect(field).toHaveValue("-50000");
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText("බිංදුව හෝ ඊට වැඩි මුදලක් ඇතුළත් කරන්න")).toBeVisible();
+});
+
+test("a trailing decimal point while typing is not an error", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  const field = page.getByLabel("Total salary for the year (before tax)");
+  await field.fill("1500.");
+  await expect(field).toHaveValue("1,500.");
+  await expect(field).toHaveAttribute("aria-invalid", "false");
+  await expect(page.getByRole("button", { name: "Next" })).toBeEnabled();
 });
 
 test("start over asks first", async ({ page }) => {
@@ -89,14 +118,37 @@ test("nothing is sent over the network while calculating", async ({ page }) => {
 });
 
 test("feedback opens a form and never includes the person's answers", async ({ page }) => {
-  await page.goto("/");
+  // Works with or without VITE_FEEDBACK_URL: with it the form shows Send, without it Copy my feedback.
+  const sent: string[] = [];
+  await page.route(/script\.google(usercontent)?\.com/, async (route) => {
+    sent.push(route.request().postData() ?? "");
+    await route.fulfill({ status: 200, body: "ok" });
+  });
+  await start(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Total salary for the year (before tax)").fill("3000000");
+
   await page.getByRole("button", { name: "Send feedback" }).first().click();
   const dialog = page.getByRole("dialog", { name: "Tell us what you think" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Copy my feedback" })).toBeDisabled();
+  const action = dialog.getByRole("button", { name: /^(Send|Copy my feedback)$/ });
+  await expect(action).toBeDisabled();
   await dialog.getByText("Very useful").click();
   await dialog.getByLabel("Your feedback").fill("Clear and quick.");
-  await expect(dialog.getByRole("button", { name: "Copy my feedback" })).toBeEnabled();
+  await expect(action).toBeEnabled();
+
+  if ((await action.textContent())?.trim() === "Send") {
+    await action.click();
+    await expect(dialog.getByText("Thank you", { exact: false })).toBeVisible();
+    expect(sent).toHaveLength(1);
+    const body = JSON.parse(sent[0]!) as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual(["comment", "lang", "rating"]);
+    expect(sent[0]).not.toContain("3000000");
+    expect(sent[0]).not.toContain("3,000,000");
+  } else {
+    expect(sent).toHaveLength(0);
+  }
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(dialog).toBeHidden();
 });

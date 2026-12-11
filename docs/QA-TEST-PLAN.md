@@ -7,7 +7,7 @@ Branch: `redesign-ui`. Tested on 12 December 2026 (Colombo time).
 | Area | How it's tested |
 | --- | --- |
 | Tax rules and calculation (`packages/tax-rules`) | Unit tests with hand-worked figures (QA-01 to QA-21) |
-| Turning typed answers into numbers (`apps/web/src/lib`) | Unit tests (QA-22 to QA-26) |
+| Turning typed answers into numbers (`apps/web/src/lib`) | Unit tests (QA-22 to QA-32) |
 | Full flow in a browser, both languages, desktop and mobile | Playwright tests (`npm run test:e2e`) plus the manual checklist in section 5 |
 | Feedback form and Google Sheet | Unit test of what is sent, Playwright test of the form, manual check (section 6) |
 
@@ -59,8 +59,16 @@ All amounts in rupees. Year 2025/2026 unless stated.
 | QA-22 | Monthly salary "250,000", APIT "96,000" | Annual 3,000,000 | Pass |
 | QA-23 | Interest typed, then "Interest" unticked | Interest ignored | Pass |
 | QA-24 | Salary "." or solar "1.234" | Calculation blocked | Pass |
-| QA-25 | Typing "1234567", "Rs 2,50,000", "1.2.3", "007" | 1,234,567 / 250,000 / 1.23 / 7 | Pass |
+| QA-25 | Typing "1234567", "Rs 2,50,000", "007" | 1,234,567 / 250,000 / 7 | Pass |
 | QA-26 | Typing "1,500." (about to add cents) | Read as 1,500, not an error | Fail, then fixed (D1) |
+| QA-27 | Typing "-50000" | Stays "-50000", red error, Next disabled | Fail, then fixed (D3) |
+| QA-28 | Typing "1e6" | Stays "1e6", red error, Next disabled | Fail, then fixed (D3) |
+| QA-29 | Typing "1.2.3" | Stays "1.2.3", red error, Next disabled | Fail, then fixed (D3) |
+| QA-30 | Typing "100.555" | Stays "100.555", red error, Next disabled | Fail, then fixed (D3) |
+| QA-31 | Typing "12abc34" | Stays "12abc34", red error, Next disabled | Fail, then fixed (D3) |
+| QA-32 | Typing "abc" | Stays "abc", red error, Next disabled | Fail, then fixed (D3) |
+
+QA-27 to QA-32 are checked twice: as unit tests, and as browser tests on desktop and mobile (with "-50000" also in Sinhala).
 
 The earlier tests (19 rules tests: refunds, two jobs, out-of-scope income, solar cap, bad input) also pass.
 
@@ -70,6 +78,9 @@ The earlier tests (19 rules tests: refunds, two jobs, out-of-scope income, solar
 | --- | --- | --- | --- |
 | D1 | Medium | Typing a decimal point (for example "1500.") turned the field red and disabled Next until the cents were typed. | Fixed: a trailing "." is accepted. |
 | D2 | Low | The browser test for an invalid amount typed "1.2.3", which the field tidies to "1.23", so the test failed in CI. | Fixed: the test types "." instead. CI passes. |
+| D3 | High | Found in the laptop QA run. The amount box quietly rewrote bad input as you typed ("-50000" became 50,000, "1e6" became 16, "12abc34" became 1,234), so the red error could never appear and a wrong amount gave a confident result. | Fixed: anything that is not a plain amount is left as typed, turns the field red and blocks Next. |
+| D4 | Low | Found in the laptop QA run. The feedback browser test only passed when no feedback URL was set. | Fixed: the test checks Send when a URL is set (with the request stopped before it reaches Google) and Copy when it isn't. |
+| D5 | Low | Found in the laptop QA run. At exactly Rs 1,800,000 the result said income was "below" the relief. | Fixed: it now says "not more than", in English and Sinhala. |
 | O1 | Medium (product decision) | The default year is 2025/2026, whose deadline (30 Nov 2026) has passed, so every visitor now sees the red "deadline passed" message unless they change the year. | Open: decide whether to default to 2026/2027. |
 | O2 | Low | The filing sheet shows the tax in cage 809A (Schedule 8) but not cage 170 (total tax payable, Return Part C). | Open: consider adding cage 170. |
 | O3 | Low | For a non-resident, the numbers still include the personal relief. The app does warn that this case is out of scope. | Open. |
@@ -85,7 +96,8 @@ Run `npm run dev`, open http://localhost:5174, and test on a desktop window and 
 | M-02 | Switch to සිංහල on the welcome screen | All text in Sinhala, no English left over, nothing cut off. Switch back. |
 | M-03 | Start, keep defaults, Next, Next, salary 3,000,000, APIT 96,000, Next | Result: no return needed, balance Rs 0. Salary step done, Interest step "Skipped". |
 | M-04 | Back to Income, tick Interest, Next, Next, interest 120,000, Next | Must file; balance shown; cage 190 in the filing sheet. |
-| M-05 | Salary field: type "1.2.3", then "abc", then "1500." | Shows 1.23, then nothing added, then 1500. with no red error. |
+| M-05 | Salary field: type "-50000", "1e6", "1.2.3", "100.555", "12abc34", "abc" (clear between each) | Each stays as typed, turns red, and Next is disabled. Same in Sinhala. |
+| M-05b | Salary field: type "1500." | Shows 1,500. with no red error. |
 | M-06 | Salary field: type "." only | Red message, Next disabled, "Fix the amount marked in red" shown. |
 | M-07 | Monthly mode, 250,000 a month | Line under it shows Rs 3,000,000 a year. |
 | M-08 | Year 2027/2028 | Proposal note on the year; result has the proposal warning. |

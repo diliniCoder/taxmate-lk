@@ -23,12 +23,28 @@ describe("answers to input", () => {
   it("QA-25 typing is tidied as you go", () => {
     expect(formatTyping("1234567")).toBe("1,234,567");
     expect(formatTyping("Rs 2,50,000")).toBe("250,000");
-    expect(formatTyping("1.2.3")).toBe("1.23");
     expect(formatTyping("007")).toBe("7");
     expect(parseAmount("")).toBe(0);
   });
 
   it("QA-26 a trailing decimal point while typing is not an error", () => {
     expect(parseAmount("1,500.")).toBe(1500);
+    expect(formatTyping("1500.")).toBe("1,500.");
+    expect(formatTyping("1500.5")).toBe("1,500.5");
+  });
+
+  // QA-27 to QA-32: bad amounts from the laptop QA run. Each must stay exactly as typed (never
+  // quietly become another number), count as invalid, and block the calculation.
+  it.each([
+    ["QA-27", "-50000"],
+    ["QA-28", "1e6"],
+    ["QA-29", "1.2.3"],
+    ["QA-30", "100.555"],
+    ["QA-31", "12abc34"],
+    ["QA-32", "abc"],
+  ])("%s %s is shown as typed and rejected", (_id, typed) => {
+    expect(formatTyping(typed)).toBe(typed);
+    expect(Number.isNaN(parseAmount(typed))).toBe(true);
+    expect(toTaxInput({ ...emptyAnswers(), primaryGross: typed })).toBeNull();
   });
 });

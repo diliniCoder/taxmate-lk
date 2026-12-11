@@ -5,9 +5,9 @@ import { en } from "../src/i18n/en";
 import { si } from "../src/i18n/si";
 
 describe("amount input", () => {
-  it("groups digits while typing and drops letters", () => {
+  it("groups digits while typing and leaves anything else as typed", () => {
     expect(formatTyping("1250000")).toBe("1,250,000");
-    expect(formatTyping("12a3.456")).toBe("123.45");
+    expect(formatTyping("12a3.456")).toBe("12a3.456");
     expect(formatTyping("000500")).toBe("500");
   });
 
