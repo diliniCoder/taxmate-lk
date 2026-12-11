@@ -61,6 +61,13 @@ The rules tests include the IRD band boundaries, a published worked example (inc
 tax Rs 198,000), the APIT Table 01 formulas, refunds, solar caps, who must file, and the
 Budget 2027 proposal. A browser test checks that no network request is made while you use it.
 
+## Feedback
+
+The "Send feedback" button saves each rating and comment as a new row in your own Google Sheet.
+Only the rating, the comment and the language are sent, never anyone's tax answers. Setup takes
+about 5 minutes: see [docs/FEEDBACK.md](docs/FEEDBACK.md). Until it's set up, people can copy their
+feedback instead.
+
 ## License
 
 [MIT](LICENSE) © 2026 DILINI
