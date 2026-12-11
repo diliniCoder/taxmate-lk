@@ -21,6 +21,15 @@ optionally, solar panel relief, and shows **which cage of the IRD return each nu
 
 ![Result screen](docs/tm-5-result.png)
 
+## Tech stack
+
+- **Language:** TypeScript (Node.js 20 or later)
+- **Frontend:** React 19, Vite 7, Tailwind CSS 4
+- **Rules engine:** plain TypeScript package (`packages/tax-rules`), no runtime dependencies
+- **Testing:** Vitest (unit), Playwright (end-to-end)
+- **Quality:** ESLint, `tsc` type checking, GitHub Actions CI
+- **Deployment:** Docker (static build served by nginx)
+
 ## Structure
 
 ```
@@ -51,3 +60,7 @@ npx playwright install chromium && npm run test:e2e   # browser tests, desktop +
 The rules tests include the IRD band boundaries, a published worked example (income Rs 3.5m ->
 tax Rs 198,000), the APIT Table 01 formulas, refunds, solar caps, who must file, and the
 Budget 2027 proposal. A browser test checks that no network request is made while you use it.
+
+## License
+
+[MIT](LICENSE) © 2026 DILINI
