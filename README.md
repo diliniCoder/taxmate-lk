@@ -28,7 +28,7 @@ optionally, solar panel relief, and shows **which cage of the IRD return each nu
 - **Rules engine:** plain TypeScript package (`packages/tax-rules`), no runtime dependencies
 - **Testing:** Vitest (unit), Playwright (end-to-end)
 - **Quality:** ESLint, `tsc` type checking, GitHub Actions CI
-- **Deployment:** Docker (static build served by nginx)
+- **Deployment:** Vercel (static hosting, settings in `vercel.json`), or Docker (static build served by nginx)
 
 ## Structure
 
@@ -60,6 +60,10 @@ npx playwright install chromium && npm run test:e2e   # browser tests, desktop +
 The rules tests include the IRD band boundaries, a published worked example (income Rs 3.5m ->
 tax Rs 198,000), the APIT Table 01 formulas, refunds, solar caps, who must file, and the
 Budget 2027 proposal. A browser test checks that no network request is made while you use it.
+
+## Deploy on Vercel
+
+`vercel.json` holds every setting, so importing the repo on Vercel needs no changes: keep the Root Directory as the repo root (the web app needs the `tax-rules` package next to it). It installs with `npm ci`, builds `apps/web`, serves `apps/web/dist`, and sends the same privacy headers as `nginx.conf`. Add `VITE_FEEDBACK_URL` under Settings > Environment Variables, then redeploy, because Vite bakes it in at build time.
 
 ## Feedback
 
