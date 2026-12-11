@@ -1,44 +1,90 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. One brand colour (a deep teal-green) for primary actions and selected
- * states only; slate for text and surfaces; sky for information, amber for warnings,
- * red for errors. Keeping colour for meaning is what makes a money tool feel calm.
+ * Design tokens.
+ * - Brand: a deep emerald-teal. Dark shades carry the hero areas, mid shades the actions.
+ * - Gold: a warm accent used sparingly on dark surfaces (the main call to action, the deadline).
+ * - Slate for text and surfaces; sky for information, amber for warnings, red for errors.
  */
 @theme {
   /* System fonts only (no third-party font requests): Sinhala uses Nirmala UI / Iskoola Pota on Windows, Noto Sans Sinhala elsewhere. */
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", "Nirmala UI", "Iskoola Pota", "Noto Sans Sinhala", sans-serif;
 
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-200: #99f6e4;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
-  --color-brand-950: #042f2e;
+  --color-brand-50: #effaf7;
+  --color-brand-100: #d5f2ea;
+  --color-brand-200: #a9e4d5;
+  --color-brand-300: #72cfb9;
+  --color-brand-400: #3fb39b;
+  --color-brand-500: #1f9882;
+  --color-brand-600: #137a6a;
+  --color-brand-700: #0f6357;
+  --color-brand-800: #0d4f47;
+  --color-brand-900: #0b3f3a;
+  --color-brand-950: #062723;
 
-  /* Type scale: 14 / 16 / 20 / 28 / 36 (sm, base, xl, title, display) */
+  --color-gold-100: #fbf1d9;
+  --color-gold-200: #f6e0ad;
+  --color-gold-300: #efc977;
+  --color-gold-400: #e6b24f;
+  --color-gold-500: #d39a2f;
+
+  --color-canvas: #f5f7f6;
+
+  /* Type scale: 14 / 16 / 20 / 28 / 36 / 48 (sm, base, xl, title, display, hero) */
   --text-title: 1.75rem;
   --text-title--line-height: 2.25rem;
   --text-display: 2.25rem;
   --text-display--line-height: 2.75rem;
+  --text-hero: 3rem;
+  --text-hero--line-height: 3.5rem;
+
+  /* Soft, tinted shadows give cards depth without heavy borders. */
+  --shadow-card: 0 1px 2px rgb(6 39 35 / 0.04), 0 8px 24px -8px rgb(6 39 35 / 0.12);
+  --shadow-float: 0 1px 2px rgb(6 39 35 / 0.06), 0 24px 56px -20px rgb(6 39 35 / 0.35);
+  --shadow-glow: 0 10px 30px -10px rgb(230 178 79 / 0.6);
+  --shadow-brand: 0 8px 20px -8px rgb(15 99 87 / 0.6);
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-canvas text-slate-900 antialiased;
   }
   /* Sinhala script needs a little more room between lines to stay readable. */
   :lang(si) {
     line-height: 1.7;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-700;
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+}
+
+@layer components {
+  /* The dark band at the top of every screen: a deep gradient, a soft glow and a faint dot grid. */
+  .hero-surface {
+    background-color: var(--color-brand-950);
+    background-image:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(63 179 155 / 0.28), transparent 60%),
+      radial-gradient(40rem 24rem at 0% 0%, rgb(230 178 79 / 0.12), transparent 60%),
+      linear-gradient(180deg, var(--color-brand-900), var(--color-brand-950));
+  }
+  .hero-dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, black, transparent 85%);
+  }
+  /* The result card: the same deep green, a little lighter, so it reads as the answer. */
+  .result-surface {
+    background-color: var(--color-brand-900);
+    background-image:
+      radial-gradient(36rem 20rem at 100% 0%, rgb(63 179 155 / 0.35), transparent 60%),
+      linear-gradient(135deg, var(--color-brand-800), var(--color-brand-950));
   }
 }
 
 @media print {
   body { background: white; }
   @page { margin: 15mm; }
+  .hero-surface, .result-surface { background: white !important; box-shadow: none !important; }
+  .result-surface, .result-surface * { color: black !important; border-color: #cbd5e1 !important; background-color: transparent !important; }
+  .hero-dots { display: none; }
 }

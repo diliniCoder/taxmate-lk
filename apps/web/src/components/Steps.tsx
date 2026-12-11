@@ -1,18 +1,22 @@
 import { RULE_SETS } from "@taxmate/tax-rules";
-import type { ReactNode } from "react";
+import type { ReactNode, SVGProps } from "react";
 import { OTHER_KEYS, primaryAnnual, type Answers } from "../lib/answers";
 import { lkr, parseAmount } from "../lib/format";
 import { useI18n } from "../lib/i18n";
 import { Check, MoneyField, Segmented, YesNo } from "./fields";
+import { BankIcon, IconTile, ListIcon, UserIcon, WalletIcon } from "./ui";
 
 type Props = { a: Answers; set: (patch: Partial<Answers>) => void };
 
 /** Each step opens with one clear heading and, where useful, one line saying why we ask. */
-function StepHeader({ title, help }: { title: string; help?: string }) {
+function StepHeader({ title, help, icon }: { title: string; help?: string; icon: (p: SVGProps<SVGSVGElement>) => ReactNode }) {
   return (
-    <div className="space-y-1">
-      <h2 className="text-title font-semibold tracking-tight text-slate-900">{title}</h2>
-      {help && <p className="text-slate-600">{help}</p>}
+    <div className="flex items-start gap-4 border-b border-slate-100 pb-6">
+      <IconTile icon={icon} size="lg" />
+      <div className="min-w-0 space-y-1">
+        <h2 className="text-title font-bold tracking-tight text-balance text-slate-900">{title}</h2>
+        {help && <p className="text-pretty text-slate-600">{help}</p>}
+      </div>
     </div>
   );
 }
@@ -23,7 +27,7 @@ function Group({ title, help, children }: { title?: string; help?: string; child
     <section className="space-y-3">
       {title && (
         <div>
-          <h3 className="font-semibold text-slate-900">{title}</h3>
+          <h3 className="text-sm font-semibold tracking-wider text-brand-700 uppercase">{title}</h3>
           {help && <p className="text-sm text-slate-600">{help}</p>}
         </div>
       )}
@@ -36,7 +40,7 @@ export function AboutStep({ a, set }: Props) {
   const { t } = useI18n();
   return (
     <div className="space-y-8">
-      <StepHeader title={t("s1Title")} help={t("s1Help")} />
+      <StepHeader icon={UserIcon} title={t("s1Title")} help={t("s1Help")} />
       <Segmented
         legend={t("yearLabel")}
         help={t("yearHelp")}
@@ -55,9 +59,9 @@ export function IncomeStep({ a, set }: Props) {
   const { t } = useI18n();
   return (
     <div className="space-y-8">
-      <StepHeader title={t("s2Title")} help={t("s2Help")} />
+      <StepHeader icon={ListIcon} title={t("s2Title")} help={t("s2Help")} />
       <Group title={t("supportedHeading")}>
-        <div className="grid gap-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Check label={t("hasPrimary")} checked={a.hasPrimary} onChange={(v) => set({ hasPrimary: v })} />
           <Check label={t("hasSecondary")} checked={a.hasSecondary} onChange={(v) => set({ hasSecondary: v })} />
           <Check label={t("hasInterest")} checked={a.hasInterest} onChange={(v) => set({ hasInterest: v })} />
@@ -65,7 +69,7 @@ export function IncomeStep({ a, set }: Props) {
         </div>
       </Group>
       <Group title={t("otherHeading")} help={t("otherHelp")}>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {OTHER_KEYS.map((k) => (
             <Check key={k} label={t(k)} checked={a.other[k]} onChange={(v) => set({ other: { ...a.other, [k]: v } })} />
           ))}
@@ -80,7 +84,7 @@ export function SalaryStep({ a, set }: Props) {
   const annual = primaryAnnual(a);
   return (
     <div className="space-y-8">
-      <StepHeader title={t("s3Title")} help={t("s3Help")} />
+      <StepHeader icon={WalletIcon} title={t("s3Title")} help={t("s3Help")} />
       {a.hasPrimary && (
         <Group title={t("primaryTitle")}>
           <div className="space-y-5">
@@ -97,7 +101,7 @@ export function SalaryStep({ a, set }: Props) {
           </div>
         </Group>
       )}
-      {a.hasPrimary && a.hasSecondary && <hr className="border-slate-200" />}
+      {a.hasPrimary && a.hasSecondary && <hr className="border-slate-100" />}
       {a.hasSecondary && (
         <Group title={t("secondaryTitle")}>
           <div className="space-y-5">
@@ -115,7 +119,7 @@ export function InterestSolarStep({ a, set }: Props) {
   const interest = parseAmount(a.interest);
   return (
     <div className="space-y-8">
-      <StepHeader title={t("s4Title")} />
+      <StepHeader icon={BankIcon} title={t("s4Title")} />
       {a.hasInterest && (
         <Group title={t("interestIncome")}>
           <div className="space-y-5">
@@ -129,7 +133,7 @@ export function InterestSolarStep({ a, set }: Props) {
           </div>
         </Group>
       )}
-      {a.hasInterest && a.hasSolar && <hr className="border-slate-200" />}
+      {a.hasInterest && a.hasSolar && <hr className="border-slate-100" />}
       {a.hasSolar && (
         <Group title={t("solarRelief")}>
           <MoneyField label={t("solarLabel")} help={t("solarHelp")} value={a.solar} onChange={(v) => set({ solar: v })} />

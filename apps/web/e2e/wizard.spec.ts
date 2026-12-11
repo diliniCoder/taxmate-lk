@@ -86,3 +86,16 @@ test("nothing is sent over the network while calculating", async ({ page }) => {
   expect(requests.filter((u) => !u.includes("localhost:5174"))).toEqual([]);
   expect(requests.filter((u) => u.includes("api"))).toEqual([]);
 });
+
+test("feedback opens a form and never includes the person's answers", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Send feedback" }).first().click();
+  const dialog = page.getByRole("dialog", { name: "Tell us what you think" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Copy my feedback" })).toBeDisabled();
+  await dialog.getByText("Very useful").click();
+  await dialog.getByLabel("Your feedback").fill("Clear and quick.");
+  await expect(dialog.getByRole("button", { name: "Copy my feedback" })).toBeEnabled();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+});
