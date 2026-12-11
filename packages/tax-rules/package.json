@@ -1,0 +1,16 @@
+{
+  "name": "@taxmate/tax-rules",
+  "version": "1.0.0",
+  "description": "Sri Lankan individual income tax rules (versioned by year of assessment) and calculator.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": { "typescript": "^5.9.3", "vitest": "^4.1.12" }
+}

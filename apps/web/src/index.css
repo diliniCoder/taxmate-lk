@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  /* System fonts only (no third-party font requests): Sinhala uses Nirmala UI / Iskoola Pota on Windows, Noto Sans Sinhala elsewhere. */
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", "Nirmala UI", "Iskoola Pota", "Noto Sans Sinhala", sans-serif;
+}
+
+@media print {
+  body { background: white; }
+  @page { margin: 15mm; }
+}

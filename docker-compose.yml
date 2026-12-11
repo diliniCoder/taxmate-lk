@@ -1,0 +1,5 @@
+# docker compose up --build  ->  http://localhost:8081
+services:
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ["8081:80"]

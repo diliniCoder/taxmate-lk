@@ -1,0 +1,24 @@
+{
+  "name": "taxmate-lk",
+  "private": true,
+  "description": "TaxMate LK - guidance on Sri Lankan individual income tax returns for salaried people.",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "postinstall": "npm run build -w @taxmate/tax-rules",
+    "dev": "npm run dev -w @taxmate/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w @taxmate/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.36.0",
+    "eslint": "^9.36.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.4.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.44.0"
+  },
+  "engines": { "node": ">=20" }
+}
