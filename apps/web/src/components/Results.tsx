@@ -92,8 +92,8 @@ export default function Results({ r, senior, today = new Date() }: { r: TaxResul
       </dl>
 
       {mustAct && deadlinePassed && (
-        <Callout tone="danger" role="alert">
-          <p className="font-medium">{t("deadlinePassed")}</p>
+        <Callout tone="info">
+          <p>{t("deadlinePassed", { date: formatDate(r.rules.filingDeadline, lang) })}</p>
         </Callout>
       )}
       {!r.inScope && (

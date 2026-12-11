@@ -137,7 +137,7 @@ export const en = {
   reason_otherIncome: "You have income that TaxMate does not handle, so check with the IRD or a tax adviser.",
   deadline: "Deadline: {date}",
   deadlineExpected: "Expected deadline: {date}",
-  deadlinePassed: "This deadline has passed. File as soon as possible: late filing has penalties.",
+  deadlinePassed: "The deadline for this year was {date}. You can still file your return now, and it's best to do it soon.",
   returnSimplified: "Return to use: the Simplified Return (employment and interest only) on the IRD e-Filing portal.",
   returnStandard: "Return to use: the Standard Return on the IRD e-Filing portal.",
   seniorManual: "As a senior citizen you may also file on paper.",

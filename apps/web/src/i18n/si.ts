@@ -132,7 +132,7 @@ export const si: Messages = {
   reason_otherIncome: "TaxMate ගණනය නොකරන ආදායම් ඔබට ඇති බැවින් IRD හෝ බදු උපදේශකයෙකු සමඟ පරීක්ෂා කරන්න.",
   deadline: "අවසන් දිනය: {date}",
   deadlineExpected: "අපේක්ෂිත අවසන් දිනය: {date}",
-  deadlinePassed: "මෙම අවසන් දිනය පසු වී ඇත. හැකි ඉක්මනින් ගොනු කරන්න: ප්‍රමාද වීමට දඩ ඇත.",
+  deadlinePassed: "මෙම වර්ෂය සඳහා අවසන් දිනය {date} විය. ඔබට තවමත් බදු වාර්තාව ගොනු කළ හැකි අතර, ඉක්මනින් එය කිරීම වඩාත් සුදුසුයි.",
   returnSimplified: "භාවිත කළ යුතු වාර්තාව: IRD e-Filing ද්වාරයේ සරල කළ බදු වාර්තාව (Simplified Return - රැකියා සහ පොලී ආදායම පමණි).",
   returnStandard: "භාවිත කළ යුතු වාර්තාව: IRD e-Filing ද්වාරයේ සම්මත බදු වාර්තාව (Standard Return).",
   seniorManual: "ජ්‍යෙෂ්ඨ පුරවැසියෙකු ලෙස ඔබට කඩදාසි මඟින්ද ගොනු කළ හැක.",

@@ -29,6 +29,35 @@ test("salaried person with interest must file and pays the balance", async ({ pa
   await expect(page.getByRole("cell", { name: "190" })).toBeVisible();
 });
 
+/** Answers so that the person must file: salary 3,000,000 with APIT, plus Rs 120,000 interest. */
+async function mustFile(page: Page) {
+  await start(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Interest from bank").check();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Total salary for the year (before tax)").fill("3000000");
+  await page.getByLabel("APIT deducted by the employer during the year").fill("96000");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Total interest for the year (before tax)").fill("120000");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByTestId("decision")).toContainText("You need to file a tax return");
+}
+
+test("after the deadline, a calm note says you can still file (not a red alert)", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-15T10:00:00+05:30"));
+  await mustFile(page);
+  await expect(page.getByText("The deadline for this year was 30 November 2026. You can still file your return now")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.getByRole("button", { name: "සිංහල" }).click();
+  await expect(page.getByText(/ඔබට තවමත් බදු වාර්තාව ගොනු කළ හැකි/)).toBeVisible();
+});
+
+test("before the deadline, there is no late-filing note", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-01T10:00:00+05:30"));
+  await mustFile(page);
+  await expect(page.getByText("You can still file your return now", { exact: false })).toHaveCount(0);
+});
+
 test("a senior citizen with only interest is told to claim a refund, in Sinhala", async ({ page }) => {
   await start(page);
   await answer(page, "Are you 60 years or older?", "Yes");
