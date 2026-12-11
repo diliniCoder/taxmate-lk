@@ -58,7 +58,8 @@ test("an invalid amount blocks Next and says why", async ({ page }) => {
   await start(page);
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click();
-  await page.getByLabel("Total salary for the year (before tax)").fill("1.2.3");
+  // The field tidies most typing as you go (1.2.3 becomes 1.23), but a lone "." is still not an amount.
+  await page.getByLabel("Total salary for the year (before tax)").fill(".");
   await expect(page.getByRole("button", { name: "Next" })).toBeDisabled();
   await expect(page.getByText("Fix the amount marked in red to continue.")).toBeVisible();
 });
