@@ -169,7 +169,8 @@ test("feedback opens a form and never includes the person's answers", async ({ p
 
   if ((await action.textContent())?.trim() === "Send") {
     await action.click();
-    await expect(dialog.getByText("Thank you", { exact: false })).toBeVisible();
+    // Once sent, the dialog's title (and so its accessible name) becomes the thank-you message.
+    await expect(page.getByRole("dialog", { name: /^Thank you/ })).toBeVisible();
     expect(sent).toHaveLength(1);
     const body = JSON.parse(sent[0]!) as Record<string, unknown>;
     expect(Object.keys(body).sort()).toEqual(["comment", "lang", "rating"]);
@@ -178,6 +179,7 @@ test("feedback opens a form and never includes the person's answers", async ({ p
   } else {
     expect(sent).toHaveLength(0);
   }
-  await dialog.getByRole("button", { name: "Close" }).click();
-  await expect(dialog).toBeHidden();
+  // The open dialog's name depends on whether it was sent, so don't look it up by name here.
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
