@@ -7,6 +7,7 @@
     "postinstall": "npm run build -w @taxmate/tax-rules",
     "dev": "npm run dev -w @taxmate/web",
     "build": "npm run build --workspaces --if-present",
+    "build:vercel": "npm run build -w @taxmate/web && node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('apps/web/dist','dist',{recursive:true})\"",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "test": "npm run test --workspaces --if-present",

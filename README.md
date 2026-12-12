@@ -63,7 +63,7 @@ Budget 2027 proposal. A browser test checks that no network request is made whil
 
 ## Deploy on Vercel
 
-`vercel.json` holds every setting, so importing the repo on Vercel needs no changes: keep the Root Directory as the repo root (the web app needs the `tax-rules` package next to it). It installs with `npm ci`, builds `apps/web`, serves `apps/web/dist`, and sends the same privacy headers as `nginx.conf`. Add `VITE_FEEDBACK_URL` under Settings > Environment Variables, then redeploy, because Vite bakes it in at build time.
+`vercel.json` holds every setting, so importing the repo on Vercel needs no changes: keep the Root Directory as the repo root (the web app needs the `tax-rules` package next to it). It installs with `npm ci`, builds `apps/web`, copies the result to `dist` at the repo root and serves that, and sends the same privacy headers as `nginx.conf`. Add `VITE_FEEDBACK_URL` under Settings > Environment Variables, then redeploy, because Vite bakes it in at build time.
 
 ## Feedback
 
