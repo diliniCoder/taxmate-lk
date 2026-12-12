@@ -14,7 +14,8 @@ optionally, solar panel relief, and shows **which cage of the IRD return each nu
 - Flags income it does not handle (rent, business, dividends, foreign, terminal benefits,
   capital gains) instead of guessing.
 - **Private by design:** all calculation runs in your browser; there is no server or database, and
-  the production Content Security Policy blocks the page from sending data anywhere.
+  the production Content Security Policy blocks the page from sending data anywhere except the
+  optional feedback form, which sends only the rating and comment you type (see [docs/FEEDBACK.md](docs/FEEDBACK.md)).
 
 > TaxMate gives guidance and an estimate, not tax advice. Rules and sources: see
 > [docs/RULES.md](docs/RULES.md) (checked 4 December 2026).
