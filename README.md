@@ -4,6 +4,8 @@
 Sinhala or English for salaried people in Sri Lanka whose income is a salary, bank interest and,
 optionally, solar panel relief, and shows **which cage of the IRD return each number goes in**.
 
+**Case study (simulation):** [Business analysis of this project](docs/case-study.md)
+
 - Asks only about the income you have, step by step (main job, second job, interest, solar).
 - Decides whether you must file, need not file, or should file to get a refund, with the reason
   and the rule behind it (including the 2026 rule that APIT-only employees with interest under
